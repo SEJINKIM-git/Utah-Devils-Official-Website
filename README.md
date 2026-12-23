@@ -65,18 +65,19 @@ npm run dev
 9. [`sql/08_member_registration_roles.sql`](sql/08_member_registration_roles.sql) — **스키마**: 운영진 계정의 RLS 권한 확인. 기존 authenticated 전체 쓰기 권한을 승인된 운영진 전용으로 교체
 10. [`sql/06_remove_approval.sql`](sql/06_remove_approval.sql) — **정리**: 기존 이메일 승인 토큰 테이블·함수 제거 (대상 확인 및 운영자 승인 후 실행)
 11. [`sql/09_phase8_partB_rls.sql`](sql/09_phase8_partB_rls.sql) — **스키마**: 어워즈·명예의 전당·굿즈의 운영진 쓰기 정책
-12. [`sql/10_security_cleanup.sql`](sql/10_security_cleanup.sql) — **보안 정리**: 옛 `using (true)` 쓰기 정책 삭제, 수요조사·응답을 운영진 전용으로, 함수 실행 권한 회수. 맨 아래 검증 쿼리 결과 확인
-13. Vercel **Redeploy** (캐시 제거)
+12. [`sql/10_phase8_partB_site_content.sql`](sql/10_phase8_partB_site_content.sql) — **데이터**: 메인 섹션 제목 문구 키 추가
+13. [`sql/11_security_cleanup.sql`](sql/11_security_cleanup.sql) — **보안 정리**: 옛 `using (true)` 쓰기 정책 삭제, 수요조사·응답을 운영진 전용으로, 함수 실행 권한 회수. 맨 아래 검증 쿼리 결과 확인
+14. Vercel **Redeploy** (캐시 제거)
 
 ## 관리자 콘솔 (/admin)
 
-- 공개 헤더의 **ADMIN LOGIN**에서 이메일·비밀번호로 로그인한다. 미로그인 사용자는 `/admin`에 접근할 수 없다.
+- 푸터의 **Admin** 링크에서 이메일·비밀번호로 로그인한다(헤더·방문자 네비게이션에는 노출하지 않는다). 미로그인 사용자는 `/admin`에 접근할 수 없다.
 - 운영진 계정 생성·비밀번호 재설정·회수는 `/admin/members`에서 처리한다. 신규 계정에는 `admin_members.role = admin`과 `approved_at`이 서버에서 자동 설정된다. Supabase 대시보드는 모든 운영진 계정을 잃었을 때의 비상 복구 경로로만 사용한다.
 - 비밀번호 변경은 로그인 후 `/admin/settings`에서 처리한다. 이메일 발송이나 회원가입 기능을 사용하지 않는다.
 - 기능: 연혁 · 행사 · 로스터 · 어워즈 · 명예의 전당 · 굿즈 · 수요조사의 생성/수정/삭제, 수요조사 사이즈×수량 집계 + CSV 다운로드, 사이트 설정. 기존 내용 수정은 편집 모드(공개 화면에서 클릭)로도 가능
 - 경기 기록(`games`)은 읽기 전용 — `/admin/games`는 상태 확인 화면이다
 - 쓰기는 승인된 운영진 RLS 경로 — service_role 키를 서버에 두지 않는다
-- noindex. 최초 사용 전 `sql/08_member_registration_roles.sql` → `sql/09_phase8_partB_rls.sql` → `sql/10_security_cleanup.sql` 순서로 1회씩 실행 필요
+- noindex. 최초 사용 전 `sql/08_member_registration_roles.sql` → `sql/09_phase8_partB_rls.sql` → `sql/10_phase8_partB_site_content.sql` → `sql/11_security_cleanup.sql` 순서로 1회씩 실행 필요
 
 ## 운영·인수인계 문서
 
