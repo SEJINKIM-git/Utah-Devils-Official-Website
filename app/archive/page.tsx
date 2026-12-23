@@ -427,7 +427,7 @@ export default async function ArchivePage({
                     </section>
                   ))
                 )}
-                <EditAddLink href="/admin" label="어워즈 등록 (admin에서)" />
+                <EditAddLink href="/admin/awards" label="어워즈 등록 (admin에서)" />
               </>
             )
           ) : view === "hof" ? (
@@ -551,7 +551,7 @@ export default async function ArchivePage({
                     </div>
                   </section>
                 ) : null}
-                <EditAddLink href="/admin" label="헌액자 등록 (admin에서)" />
+                <EditAddLink href="/admin/hof" label="헌액자 등록 (admin에서)" />
               </>
             )
           ) : (

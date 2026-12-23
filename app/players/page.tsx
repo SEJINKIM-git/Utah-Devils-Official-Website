@@ -217,7 +217,7 @@ export default async function PlayersPage({
                 return <div key={m.id} className="card player-card">{inner}</div>;
               })}
             </div>
-            <EditAddLink href="/admin" label="선수 추가 (admin에서)" />
+            <EditAddLink href="/admin/roster" label="선수 추가 (admin에서)" />
           </>
         )}
       </section>

@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { revalidateContent } from "@/app/actions/admin-crud";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 
 type TimelineEvent = {
@@ -93,17 +94,18 @@ export default function AdminTimelinePage() {
     if (error) {
       setMsg({
         kind: "err",
-        text: `저장 실패: ${error.message} (RLS 정책 미실행이면 sql/04_admin_rls.sql 확인)`,
+        text: "저장하지 못했습니다. 잠시 후 다시 시도해 주세요.",
       });
       return;
     }
+    await revalidateContent("timeline_events").catch(() => null);
     setMsg({ kind: "ok", text: editingId ? "수정되었습니다." : "추가되었습니다." });
     resetForm();
     load();
   }
 
-  async function handleDelete(id: string) {
-    if (!window.confirm("이 연혁을 삭제할까요? 되돌릴 수 없습니다.")) return;
+  async function handleDelete(id: string, title: string) {
+    if (!window.confirm(`'${title}'을(를) 삭제합니다. 되돌릴 수 없습니다.`)) return;
     const supabase = getBrowserSupabase();
     if (!supabase) return;
     setBusy(true);
@@ -113,6 +115,7 @@ export default function AdminTimelinePage() {
       setMsg({ kind: "err", text: `삭제 실패: ${error.message}` });
       return;
     }
+    await revalidateContent("timeline_events").catch(() => null);
     setMsg({ kind: "ok", text: "삭제되었습니다." });
     if (editingId === id) resetForm();
     load();
@@ -247,7 +250,7 @@ export default function AdminTimelinePage() {
                   type="button"
                   className="tab"
                   style={{ color: "var(--red)", borderColor: "var(--red)" }}
-                  onClick={() => handleDelete(e.id)}
+                  onClick={() => handleDelete(e.id, e.title)}
                 >
                   삭제
                 </button>

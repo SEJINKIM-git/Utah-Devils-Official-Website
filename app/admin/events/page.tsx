@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import { revalidateContent } from "@/app/actions/admin-crud";
 import { getBrowserSupabase } from "@/lib/supabase-browser";
 import ImageUploader from "@/app/components/ImageUploader";
 
@@ -48,6 +49,8 @@ export default function AdminEventsPage() {
   const [events, setEvents] = useState<ArchiveEvent[] | null>(null);
   const [draft, setDraft] = useState<Draft>(EMPTY_DRAFT);
   const [editingId, setEditingId] = useState<string | null>(null);
+  // 새 행사도 저장 전에 사진을 올릴 수 있도록 id를 브라우저에서 미리 만든다.
+  const [draftId, setDraftId] = useState("");
   const [busy, setBusy] = useState(false);
   const [deleting, setDeleting] = useState<string | null>(null);
   const [msg, setMsg] = useState<{ kind: "ok" | "err"; text: string } | null>(
@@ -73,6 +76,7 @@ export default function AdminEventsPage() {
 
   useEffect(() => {
     load();
+    setDraftId(crypto.randomUUID());
   }, [load]);
 
   function startEdit(e: ArchiveEvent) {
@@ -92,6 +96,7 @@ export default function AdminEventsPage() {
 
   function resetForm() {
     setEditingId(null);
+    setDraftId(crypto.randomUUID());
     setDraft(EMPTY_DRAFT);
   }
 
@@ -121,7 +126,7 @@ export default function AdminEventsPage() {
     setBusy(true);
     const { error } = editingId
       ? await supabase.from("archive_events").update(row).eq("id", editingId)
-      : await supabase.from("archive_events").insert(row);
+      : await supabase.from("archive_events").insert({ id: draftId, ...row });
     setBusy(false);
     if (error) {
       setMsg({
@@ -130,6 +135,7 @@ export default function AdminEventsPage() {
       });
       return;
     }
+    await revalidateContent("archive_events").catch(() => null);
     setMsg({ kind: "ok", text: editingId ? "수정되었습니다." : "추가되었습니다." });
     resetForm();
     load();
@@ -145,13 +151,14 @@ export default function AdminEventsPage() {
   }
 
   async function deleteEvent(event: ArchiveEvent) {
-    if (!window.confirm(`'${event.title}' 삭제. 되돌릴 수 없습니다.`)) return;
+    if (!window.confirm(`'${event.title}'을(를) 삭제합니다. 되돌릴 수 없습니다.`)) return;
     const supabase = getBrowserSupabase();
     if (!supabase) return;
     setDeleting(event.id); setMsg(null);
     const { error } = await supabase.from("archive_events").delete().eq("id", event.id);
     setDeleting(null);
     if (error) { setMsg({ kind: "err", text: "행사를 삭제하지 못했습니다. 잠시 후 다시 시도해 주세요." }); return; }
+    await revalidateContent("archive_events").catch(() => null);
     if (editingId === event.id) resetForm();
     setMsg({ kind: "ok", text: "행사를 삭제했습니다." }); load();
   }
@@ -162,8 +169,8 @@ export default function AdminEventsPage() {
         행사 <span className="outline">관리</span>
       </h1>
       <p style={{ marginTop: 8, color: "var(--text-muted)", fontSize: 13 }}>
-        저장된 행사에는 사진을 바로 업로드할 수 있습니다. 새 행사는 먼저 저장한 뒤
-        수정 화면에서 사진을 추가해 주세요.
+        사진은 아래 &lsquo;행사 사진&rsquo;에서 올린 뒤 저장 버튼을 눌러야 반영됩니다. 새 행사도
+        저장 전에 바로 사진을 올릴 수 있습니다.
       </p>
 
       <form
@@ -245,9 +252,9 @@ export default function AdminEventsPage() {
             onChange={(e) => setDraft({ ...draft, photo_urls: e.target.value })}
           />
         </div>
-        {editingId ? (
+        {editingId || draftId ? (
           <ImageUploader
-            path={`events/${editingId}/${Date.now()}.jpg`}
+            path={`events/${editingId ?? draftId}/${Date.now()}.jpg`}
             mode="event"
             label="행사 사진"
             onUploaded={({ url }) => appendPhotoUrl(url)}
