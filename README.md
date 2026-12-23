@@ -65,9 +65,9 @@ npm run dev
 9. [`sql/08_member_registration_roles.sql`](sql/08_member_registration_roles.sql) — **스키마**: 운영진 계정의 RLS 권한 확인. 기존 authenticated 전체 쓰기 권한을 승인된 운영진 전용으로 교체
 10. [`sql/06_remove_approval.sql`](sql/06_remove_approval.sql) — **정리**: 기존 이메일 승인 토큰 테이블·함수 제거 (대상 확인 및 운영자 승인 후 실행)
 11. [`sql/09_phase8_partB_rls.sql`](sql/09_phase8_partB_rls.sql) — **스키마**: 어워즈·명예의 전당·굿즈의 운영진 쓰기 정책
-12. [`sql/10_phase8_partB_site_content.sql`](sql/10_phase8_partB_site_content.sql) — **데이터**: 메인 섹션 제목 문구 키 추가
-13. [`sql/11_security_cleanup.sql`](sql/11_security_cleanup.sql) — **보안 정리**: 옛 `using (true)` 쓰기 정책 삭제, 수요조사·응답을 운영진 전용으로, 함수 실행 권한 회수. 맨 아래 검증 쿼리 결과 확인
-14. [`sql/12_storage_cleanup.sql`](sql/12_storage_cleanup.sql) — **보안 정리**: 사진 버킷의 옛 덮어쓰기·삭제 정책을 운영진 전용으로 교체. 맨 아래 검증 쿼리 결과 확인
+12. [`sql/10_phase8_partB_site_content.sql`](sql/10_phase8_partB_site_content.sql) — **데이터**: 메인 섹션 제목 문구 키 추가 (✅ 2026-12-24 운영 DB 적용 완료)
+13. [`sql/11_security_cleanup.sql`](sql/11_security_cleanup.sql) — **보안 정리**: 옛 `using (true)` 쓰기 정책 삭제, 수요조사·응답을 운영진 전용으로, 함수 실행 권한 회수. 맨 아래 검증 쿼리 결과 확인 (✅ 2026-12-24 운영 DB 적용 완료)
+14. [`sql/12_storage_cleanup.sql`](sql/12_storage_cleanup.sql) — **보안 정리**: 사진 버킷의 옛 덮어쓰기·삭제 정책을 운영진 전용으로 교체. 맨 아래 검증 쿼리 결과 확인 (✅ 2026-12-24 운영 DB 적용 완료)
 15. Vercel **Redeploy** (캐시 제거)
 
 ## 관리자 콘솔 (/admin)
@@ -78,7 +78,7 @@ npm run dev
 - 기능: 연혁 · 행사 · 로스터 · 어워즈 · 명예의 전당 · 굿즈 · 수요조사의 생성/수정/삭제, 수요조사 사이즈×수량 집계 + CSV 다운로드, 사이트 설정. 기존 내용 수정은 편집 모드(공개 화면에서 클릭)로도 가능
 - 경기 기록(`games`)은 읽기 전용 — `/admin/games`는 상태 확인 화면이다
 - 쓰기는 승인된 운영진 RLS 경로 — service_role 키를 서버에 두지 않는다
-- noindex. 최초 사용 전 `sql/08_member_registration_roles.sql` → `sql/09_phase8_partB_rls.sql` → `sql/10_phase8_partB_site_content.sql` → `sql/11_security_cleanup.sql` 순서로 1회씩 실행 필요
+- noindex. 최초 사용 전 `sql/08_member_registration_roles.sql` → `sql/09_phase8_partB_rls.sql` → `sql/10_phase8_partB_site_content.sql` → `sql/11_security_cleanup.sql` 순서로 1회씩 실행 필요 (**sql/10, 11, 12는 2026-12-24 운영 DB 적용 완료** — 새 Supabase 프로젝트로 옮길 때만 다시 실행)
 
 ## 운영·인수인계 문서
 

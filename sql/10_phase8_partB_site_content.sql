@@ -3,6 +3,7 @@
 -- lib/site-content.ts 의 CONTENT_META 와 같은 값으로 유지한다.
 -- 앱은 행이 없으면 첫 저장 때 생성하지만, 라벨·상한을 맞춰 두기 위해 미리 넣는다.
 -- 재실행해도 안전(on conflict do nothing / 같은 값 update).
+-- ✅ 2026-12-24 운영 DB 적용 완료 (제목 키 10행, 팩트 4개 max_length = 16 확인).
 -- ============================================================
 
 insert into public.site_content (key, value, label, description, multiline, max_length) values
