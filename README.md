@@ -64,18 +64,27 @@ npm run dev
 8. [`sql/04_admin_rls.sql`](sql/04_admin_rls.sql) — **스키마**: /admin 콘솔용 authenticated RLS 정책 (연혁/행사 쓰기, 수요조사 응답 읽기). 기존 테이블은 건드리지 않음
 9. [`sql/08_member_registration_roles.sql`](sql/08_member_registration_roles.sql) — **스키마**: 운영진 계정의 RLS 권한 확인. 기존 authenticated 전체 쓰기 권한을 승인된 운영진 전용으로 교체
 10. [`sql/06_remove_approval.sql`](sql/06_remove_approval.sql) — **정리**: 기존 이메일 승인 토큰 테이블·함수 제거 (대상 확인 및 운영자 승인 후 실행)
-11. Vercel **Redeploy** (캐시 제거)
+11. [`sql/09_phase8_partB_rls.sql`](sql/09_phase8_partB_rls.sql) — **스키마**: 어워즈·명예의 전당·굿즈의 운영진 쓰기 정책
+12. [`sql/10_security_cleanup.sql`](sql/10_security_cleanup.sql) — **보안 정리**: 옛 `using (true)` 쓰기 정책 삭제, 수요조사·응답을 운영진 전용으로, 함수 실행 권한 회수. 맨 아래 검증 쿼리 결과 확인
+13. Vercel **Redeploy** (캐시 제거)
 
 ## 관리자 콘솔 (/admin)
 
 - 공개 헤더의 **ADMIN LOGIN**에서 이메일·비밀번호로 로그인한다. 미로그인 사용자는 `/admin`에 접근할 수 없다.
 - 운영진 계정 생성·비밀번호 재설정·회수는 `/admin/members`에서 처리한다. 신규 계정에는 `admin_members.role = admin`과 `approved_at`이 서버에서 자동 설정된다. Supabase 대시보드는 모든 운영진 계정을 잃었을 때의 비상 복구 경로로만 사용한다.
 - 비밀번호 변경은 로그인 후 `/admin/settings`에서 처리한다. 이메일 발송이나 회원가입 기능을 사용하지 않는다.
-- 자세한 운영 절차는 [운영 매뉴얼](docs/OPERATIONS_MANUAL.md)을 확인한다.
-- 변경 범위 기준은 [유지보수 정책](MAINTENANCE_POLICY.md)을 확인한다.
-- 기능: 연혁(timeline_events) CRUD · 행사(archive_events) 추가/수정 · 수요조사 사이즈×수량 집계 + CSV 다운로드
+- 기능: 연혁 · 행사 · 로스터 · 어워즈 · 명예의 전당 · 굿즈 · 수요조사의 생성/수정/삭제, 수요조사 사이즈×수량 집계 + CSV 다운로드, 사이트 설정. 기존 내용 수정은 편집 모드(공개 화면에서 클릭)로도 가능
+- 경기 기록(`games`)은 읽기 전용 — `/admin/games`는 상태 확인 화면이다
 - 쓰기는 승인된 운영진 RLS 경로 — service_role 키를 서버에 두지 않는다
-- noindex. 최초 사용 전 `sql/08_member_registration_roles.sql` 1회 실행 필요
+- noindex. 최초 사용 전 `sql/08_member_registration_roles.sql` → `sql/09_phase8_partB_rls.sql` → `sql/10_security_cleanup.sql` 순서로 1회씩 실행 필요
+
+## 운영·인수인계 문서
+
+| 문서 | 대상 | 내용 |
+|---|---|---|
+| [운영 매뉴얼](docs/OPERATIONS_MANUAL.md) | 콘텐츠·데이터 담당 | 행사·선수·굿즈·수요조사·공지·시즌 전환·계정 관리 절차 |
+| [기술 인수인계](docs/TECH_HANDOVER.md) | 관리 담당(L1) | 구조, 경기 데이터 출처, 환경변수, 비상 절차, 장애 사례집 |
+| [유지보수 정책](MAINTENANCE_POLICY.md) | 운영진 전체 | 허용되는 변경 범위, 학기 1회 점검 체크리스트 |
 
 `01_roster_members.sql`은 이미 실행 완료 — 재실행해도 이제 안전하지만 다시 실행할 필요 없다.
 (과거 2회 실행으로 생긴 중복 행은 seed_roster.sql 1단계가 정리한다.)
