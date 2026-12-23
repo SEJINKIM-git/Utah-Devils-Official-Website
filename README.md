@@ -67,7 +67,8 @@ npm run dev
 11. [`sql/09_phase8_partB_rls.sql`](sql/09_phase8_partB_rls.sql) — **스키마**: 어워즈·명예의 전당·굿즈의 운영진 쓰기 정책
 12. [`sql/10_phase8_partB_site_content.sql`](sql/10_phase8_partB_site_content.sql) — **데이터**: 메인 섹션 제목 문구 키 추가
 13. [`sql/11_security_cleanup.sql`](sql/11_security_cleanup.sql) — **보안 정리**: 옛 `using (true)` 쓰기 정책 삭제, 수요조사·응답을 운영진 전용으로, 함수 실행 권한 회수. 맨 아래 검증 쿼리 결과 확인
-14. Vercel **Redeploy** (캐시 제거)
+14. [`sql/12_storage_cleanup.sql`](sql/12_storage_cleanup.sql) — **보안 정리**: 사진 버킷의 옛 덮어쓰기·삭제 정책을 운영진 전용으로 교체. 맨 아래 검증 쿼리 결과 확인
+15. Vercel **Redeploy** (캐시 제거)
 
 ## 관리자 콘솔 (/admin)
 
