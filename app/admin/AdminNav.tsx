@@ -8,8 +8,12 @@ const LINKS = [
   { href: "/admin", label: "DASHBOARD" },
   { href: "/admin/timeline", label: "연혁" },
   { href: "/admin/events", label: "행사" },
-  { href: "/admin/games", label: "경기 상태" },
+  { href: "/admin/roster", label: "로스터" },
+  { href: "/admin/awards", label: "어워즈" },
+  { href: "/admin/hof", label: "명예의 전당" },
+  { href: "/admin/products", label: "굿즈" },
   { href: "/admin/survey", label: "수요조사" },
+  { href: "/admin/games", label: "경기 상태" },
   { href: "/admin/members", label: "운영진" },
   { href: "/admin/settings", label: "설정" },
 ];

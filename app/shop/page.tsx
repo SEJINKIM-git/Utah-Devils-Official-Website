@@ -281,7 +281,7 @@ export default async function ShopPage({
                 ))}
               </div>
             )}
-            <EditAddLink href="/admin" label="굿즈 등록 (admin에서)" />
+            <EditAddLink href="/admin/products" label="굿즈 등록 (admin에서)" />
           </section>
         </>
       )}
